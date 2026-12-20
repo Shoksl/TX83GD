@@ -692,8 +692,8 @@ const stage=$('#mood-stage').content.firstElementChild.cloneNode(true);
 moodPhoto.replaceWith(stage);
 stage.prepend(moodPhoto);
 const moodViews=[
- {look:LOOKS[1],label:'Outfit',alt:'Trixie in a black bodysuit, jacket and stockings'},
- {look:LOOKS[2],label:'Hair & accessories',alt:'Trixie with brown hair, a choker and silver piercings'}
+ {look:LOOKS[2],label:'Hair & accessories',alt:'Trixie with brown hair, a choker and silver piercings'},
+ {look:LOOKS[1],label:'Outfit',alt:'Trixie in a black bodysuit, jacket and stockings'}
 ];
 const moodImages=moodViews.map(({look,alt},index)=>{
  const img=index===0?$('img',moodPhoto):$('img',moodPhoto).cloneNode(false);
@@ -842,7 +842,7 @@ let coverLook=0;
 function selectPortrait(button){
  const key=button.dataset.cover;
  const index=portraitButtons.indexOf(button);
- const lookIndex=LOOKS.findIndex(look=>look.id===key);
+ const lookIndex=[highlight,...moodViews.map(view=>view.look)].findIndex(look=>look.id===key);
  if(index<0||lookIndex<0)return;
  coverLook=lookIndex;
  portraitButtons.forEach(el=>el.setAttribute('aria-pressed',String(button===el)));
@@ -885,10 +885,10 @@ function currentNav(){
 let ticking=false;
 window.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(()=>{ticking=false;currentNav()})}},{passive:true});
 function visit(hash,instant=false){
- // Bookmarks and the brunette cover still open the close-up view.
- const legacyDetail=hash===anchor(2);
- const i=legacyDetail?1:spreads.findIndex(el=>'#'+el.id===hash);
- if(i===1)showMood(legacyDetail?1:0);
+ // The two photo positions share the same look section.
+ const secondPhoto=hash===anchor(2);
+ const i=secondPhoto?1:spreads.findIndex(el=>'#'+el.id===hash);
+ if(i===1)showMood(secondPhoto?1:0);
  if(i>=0)choose(i);
  const target=i>=0?spreads[i]:document.getElementById(hash.slice(1));
  if(!target)return;
@@ -931,7 +931,7 @@ all('[data-skin]').forEach(b=>b.onclick=()=>changeLayout(b.dataset.skin));
 currentNav();
 
 /* Zoom gallery. All images, including the HUD and inventory, are embedded. */
-const gallery=['one','two','three','vendor','hud','folder'];
+const gallery=['one',...moodViews.map(view=>view.look.id),'vendor','hud','folder'];
 const labels=['Look 01 · ASCENT',...moodViews.map(view=>'Look 02 · '+view.label),'Official vendor','Stylecard HUD','Inventory folder'];
 const viewer=$('#viewer'),big=$('#big'),pan=$('.view-scroll'),magnify=$('#magnify');
 let slide=0,fromMood=false;
